@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard Admin - Quản lý cửa hàng</title>
+    <link rel="stylesheet" href="./assets/css/admin-style.css" />
+    <link rel="stylesheet" href="../client/assets/css/font.css" />
+    <link rel="icon" type="image/png" href="../client/assets/images/Logo.png" />
+    <link rel="stylesheet" href="./assets/css/font.css" />
+  </head>
+  <body>
+    <!-- Admin Header -->
+    <header class="admin-header">
+      <div class="container">
+        <div class="admin-logo">
+          <img src="../client/assets/images/Logo.png" alt="Logo" />
+          <span>Admin Panel</span>
+        </div>
+        <div class="admin-user-info">
+          <div class="user-avatar">A</div>
+          <span>Admin User</span>
+          <button class="logout-btn" onclick="handleLogout()">
+            <i class="fas fa-sign-out-alt"></i>
+            Đăng xuất
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Admin Layout -->
+    <div class="admin-layout">
+      <!-- Sidebar -->
+      <nav class="admin-sidebar">
+        <!-- Logo -->
+        <div class="sidebar-logo">
+          <div class="logo-text">
+            <div class="logo-icon">
+              <i class="fas fa-chart-bar"></i>
+            </div>
+            <span>AdminPanel</span>
+          </div>
+        </div>
+
+        <!-- Menu -->
+        <ul class="sidebar-menu">
+          <div class="menu-section-title">Menu</div>
+          <li>
+            <a href="dashboard.html" class="active">
+              <i class="fas fa-tachometer-alt"></i>
+              Dashboard
+            </a>
+          </li>
+          <li>
+            <a href="user-management.html">
+              <i class="fas fa-users"></i>
+              Quản lý khách hàng
+            </a>
+          </li>
+          <li>
+            <a href="product-type-management.html">
+              <i class="fas fa-tags"></i>
+              Quản lý loại sản phẩm
+            </a>
+          </li>
+          <li>
+            <a href="product-management.html">
+              <i class="fas fa-box"></i>
+              Quản lý sản phẩm
+            </a>
+          </li>
+          <li>
+            <a href="import-management.html">
+              <i class="fas fa-warehouse"></i>
+              Quản lý nhập hàng
+            </a>
+          </li>
+          <li>
+            <a href="price-management.html">
+              <i class="fas fa-dollar-sign"></i>
+              Quản lý giá bán
+            </a>
+          </li>
+          <li>
+            <a href="order-management.html">
+              <i class="fas fa-shopping-cart"></i>
+              Quản lý đơn hàng
+            </a>
+          </li>
+          <li>
+            <a href="inventory-management.html">
+              <i class="fas fa-clipboard-list"></i>
+              Quản lý tồn kho
+            </a>
+          </li>
+          <li>
+            <a href="#" onclick="handleLogout(); return false;">
+              <i class="fas fa-sign-out-alt"></i>
+              Đăng xuất
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- Mobile Menu Toggle -->
+      <button class="mobile-menu-toggle" onclick="toggleMobileMenu()">
+        <i class="fas fa-bars"></i>
+      </button>
+
+      <!-- Main Content -->
+      <main class="admin-main">
+        <div class="admin-content">
+          <!-- Page Header -->
+          <div class="page-header">
+            <h1 class="page-title">Dashboard</h1>
+            <p class="page-subtitle">Tổng quan về hoạt động cửa hàng</p>
+          </div>
+
+          <!-- Stats Grid -->
+          <div class="stats-grid">
+            <div class="stat-card primary" id="total-users">
+              <div class="stat-number">1,250</div>
+              <div class="stat-label">Tổng khách hàng</div>
+              <div class="stat-icon">
+                <i class="fas fa-users"></i>
+              </div>
+            </div>
+            <div class="stat-card success" id="total-products">
+              <div class="stat-number">450</div>
+              <div class="stat-label">Tổng sản phẩm</div>
+              <div class="stat-icon">
+                <i class="fas fa-box"></i>
+              </div>
+            </div>
+            <div class="stat-card warning" id="total-orders">
+              <div class="stat-number">320</div>
+              <div class="stat-label">Đơn hàng hôm nay</div>
+              <div class="stat-icon">
+                <i class="fas fa-shopping-cart"></i>
+              </div>
+            </div>
+            <div class="stat-card danger" id="total-revenue">
+              <div class="stat-number">25M</div>
+              <div class="stat-label">Doanh thu tháng này</div>
+              <div class="stat-icon">
+                <i class="fas fa-dollar-sign"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Activities -->
+          <div class="admin-card">
+            <div class="card-header">
+              <h3 class="card-title">Hoạt động gần đây</h3>
+              <a href="order-management.html" class="btn btn-primary btn-sm">
+                Xem tất cả
+              </a>
+            </div>
+            <div class="table-container">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Thời gian</th>
+                    <th>Hoạt động</th>
+                    <th>Người thực hiện</th>
+                    <th>Trạng thái</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>10:30 - 15/12/2024</td>
+                    <td>Đơn hàng #DH001 được đặt</td>
+                    <td>Nguyễn Văn A</td>
+                    <td>
+                      <span class="status-badge status-pending">Mới</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>09:15 - 15/12/2024</td>
+                    <td>Sản phẩm "Thuốc cảm cúm" được cập nhật</td>
+                    <td>Admin</td>
+                    <td>
+                      <span class="status-badge status-completed"
+                        >Hoàn thành</span
+                      >
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>08:45 - 15/12/2024</td>
+                    <td>Khách hàng mới đăng ký</td>
+                    <td>Trần Thị B</td>
+                    <td>
+                      <span class="status-badge status-active">Kích hoạt</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>08:00 - 15/12/2024</td>
+                    <td>Nhập hàng lô #NH001</td>
+                    <td>Admin</td>
+                    <td>
+                      <span class="status-badge status-completed"
+                        >Hoàn thành</span
+                      >
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Quick Actions -->
+          <div class="admin-card">
+            <div class="card-header">
+              <h3 class="card-title">Thao tác nhanh</h3>
+            </div>
+            <div class="quick-actions">
+              <a href="product-management.html" class="quick-action-btn">
+                <i class="fas fa-plus"></i>
+                <span>Thêm sản phẩm</span>
+              </a>
+              <a href="import-management.html" class="quick-action-btn">
+                <i class="fas fa-warehouse"></i>
+                <span>Nhập hàng</span>
+              </a>
+              <a href="order-management.html" class="quick-action-btn">
+                <i class="fas fa-shopping-cart"></i>
+                <span>Xem đơn hàng</span>
+              </a>
+              <a href="user-management.html" class="quick-action-btn">
+                <i class="fas fa-users"></i>
+                <span>Quản lý khách hàng</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Low Stock Alert -->
+          <div class="admin-card">
+            <div class="card-header">
+              <h3 class="card-title">Cảnh báo tồn kho thấp</h3>
+              <a
+                href="inventory-management.html"
+                class="btn btn-warning btn-sm"
+              >
+                Xem chi tiết
+              </a>
+            </div>
+            <div class="table-container">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Sản phẩm</th>
+                    <th>Tồn kho hiện tại</th>
+                    <th>Mức tối thiểu</th>
+                    <th>Trạng thái</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Thuốc cảm cúm A</td>
+                    <td>15</td>
+                    <td>50</td>
+                    <td>
+                      <span class="status-badge status-danger">Thấp</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Vitamin C</td>
+                    <td>25</td>
+                    <td>30</td>
+                    <td>
+                      <span class="status-badge status-warning">Sắp hết</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Thuốc ho</td>
+                    <td>8</td>
+                    <td>20</td>
+                    <td>
+                      <span class="status-badge status-danger">Rất thấp</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="./assets/js/admin.js"></script>
+    <script>
+      // Dashboard specific functions
+      function loadCurrentPageData() {
+        // Refresh dashboard stats
+        loadDashboardStats();
+      }
+
+      // Mobile menu toggle
+      function toggleMobileMenu() {
+        const sidebar = document.querySelector(".admin-sidebar");
+        sidebar.classList.toggle("mobile-open");
+      }
+
+      // Add specific styles for dashboard
+      document.addEventListener("DOMContentLoaded", function () {
+        // Add icon styles to stat cards
+        const statCards = document.querySelectorAll(".stat-card");
+        statCards.forEach((card) => {
+          const icon = card.querySelector(".stat-icon");
+          if (icon) {
+            icon.style.position = "absolute";
+            icon.style.top = "20px";
+            icon.style.right = "20px";
+            icon.style.fontSize = "24px";
+            icon.style.opacity = "0.3";
+          }
+        });
+
+        // Add quick action styles
+        const quickActions = document.querySelector(".quick-actions");
+        if (quickActions) {
+          quickActions.style.display = "grid";
+          quickActions.style.gridTemplateColumns =
+            "repeat(auto-fit, minmax(200px, 1fr))";
+          quickActions.style.gap = "15px";
+        }
+      });
+    </script>
+
+    <style>
+      .quick-action-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 20px;
+        background: #f8f9fa;
+        border: 2px solid #e9ecef;
+        border-radius: 12px;
+        text-decoration: none;
+        color: #333;
+        transition: all 0.3s;
+      }
+
+      .quick-action-btn:hover {
+        background: #072e75;
+        color: white;
+        border-color: #072e75;
+        transform: translateY(-2px);
+      }
+
+      .quick-action-btn i {
+        font-size: 24px;
+        margin-bottom: 10px;
+      }
+
+      .quick-action-btn span {
+        font-weight: 500;
+        text-align: center;
+      }
+
+      .stat-card {
+        position: relative;
+      }
+
+      .status-warning {
+        background: #fff3cd;
+        color: #856404;
+      }
+    </style>
+  </body>
+</html>

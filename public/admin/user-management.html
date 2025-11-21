@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quản lý khách hàng - Admin Panel</title>
+    <link rel="stylesheet" href="./assets/css/admin-style.css" />
+    <link rel="stylesheet" href="../client/assets/css/font.css" />
+    <link rel="icon" type="image/png" href="../client/assets/images/Logo.png" />
+    <link rel="stylesheet" href="./assets/css/font.css" />
+  </head>
+  <body>
+    <!-- Admin Header -->
+    <header class="admin-header">
+      <div class="container">
+        <div class="admin-logo">
+          <img src="../client/assets/images/Logo.png" alt="Logo" />
+          <span>Admin Panel</span>
+        </div>
+        <div class="admin-user-info">
+          <div class="user-avatar">A</div>
+          <span>Admin User</span>
+          <button class="logout-btn" onclick="handleLogout()">
+            <i class="fas fa-sign-out-alt"></i>
+            Đăng xuất
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Admin Layout -->
+    <div class="admin-layout">
+      <!-- Sidebar -->
+      <nav class="admin-sidebar">
+        <!-- Logo -->
+        <div class="sidebar-logo">
+          <div class="logo-text">
+            <div class="logo-icon">
+              <i class="fas fa-chart-bar"></i>
+            </div>
+            <span>AdminPanel</span>
+          </div>
+        </div>
+
+        <!-- Menu -->
+        <ul class="sidebar-menu">
+          <div class="menu-section-title">Menu</div>
+          <li>
+            <a href="dashboard.html">
+              <i class="fas fa-tachometer-alt"></i>
+              Dashboard
+            </a>
+          </li>
+          <li>
+            <a href="user-management.html" class="active">
+              <i class="fas fa-users"></i>
+              Quản lý khách hàng
+            </a>
+          </li>
+          <li>
+            <a href="product-type-management.html">
+              <i class="fas fa-tags"></i>
+              Quản lý loại sản phẩm
+            </a>
+          </li>
+          <li>
+            <a href="product-management.html">
+              <i class="fas fa-box"></i>
+              Quản lý sản phẩm
+            </a>
+          </li>
+          <li>
+            <a href="import-management.html">
+              <i class="fas fa-warehouse"></i>
+              Quản lý nhập hàng
+            </a>
+          </li>
+          <li>
+            <a href="price-management.html">
+              <i class="fas fa-dollar-sign"></i>
+              Quản lý giá bán
+            </a>
+          </li>
+          <li>
+            <a href="order-management.html">
+              <i class="fas fa-shopping-cart"></i>
+              Quản lý đơn hàng
+            </a>
+          </li>
+          <li>
+            <a href="inventory-management.html">
+              <i class="fas fa-clipboard-list"></i>
+              Quản lý tồn kho
+            </a>
+          </li>
+          <li>
+            <a href="#" onclick="handleLogout(); return false;">
+              <i class="fas fa-sign-out-alt"></i>
+              Đăng xuất
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- Mobile Menu Toggle -->
+      <button class="mobile-menu-toggle" onclick="toggleMobileMenu()">
+        <i class="fas fa-bars"></i>
+      </button>
+
+      <!-- Main Content -->
+      <main class="admin-main">
+        <div class="admin-content">
+          <!-- Page Header -->
+          <div class="page-header">
+            <h1 class="page-title">Quản lý khách hàng</h1>
+            <p class="page-subtitle">
+              Quản lý thông tin và trạng thái tài khoản khách hàng
+            </p>
+          </div>
+
+          <!-- Search and Filter Bar -->
+          <div class="search-filter-bar">
+            <div class="search-box">
+              <i class="fas fa-search"></i>
+              <input
+                type="text"
+                placeholder="Tìm kiếm khách hàng theo tên, email, số điện thoại hoặc ID..."
+              />
+            </div>
+            <select class="form-control filter-select">
+              <option value="all">Tất cả trạng thái</option>
+              <option value="active">Đang hoạt động</option>
+              <option value="inactive">Đã khóa</option>
+            </select>
+            <button class="btn btn-primary" data-modal="addUserModal">
+              <i class="fas fa-plus"></i>
+              Thêm khách hàng
+            </button>
+          </div>
+
+          <!-- Users Table -->
+          <div class="admin-card">
+            <div class="card-header">
+              <h3 class="card-title">Danh sách khách hàng</h3>
+              <span class="text-muted">Đang tải...</span>
+            </div>
+            <div class="table-container">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th data-sort="0">ID</th>
+                    <th data-sort="1">Họ tên</th>
+                    <th data-sort="2">Email</th>
+                    <th data-sort="3">Số điện thoại</th>
+                    <th data-sort="4">Ngày đăng ký</th>
+                    <th data-sort="5">Hạng KH</th>
+                    <th data-sort="6">Trạng thái</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Add User Modal -->
+    <div id="addUserModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 class="modal-title">Thêm khách hàng mới</h3>
+          <button class="close">&times;</button>
+        </div>
+        <form id="addUserForm">
+          <div class="form-group">
+            <label for="fullName" class="form-label">Họ và tên *</label>
+            <input
+              type="text"
+              id="fullName"
+              name="fullName"
+              class="form-control"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label for="email" class="form-label">Email *</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              class="form-control"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label for="phone" class="form-label">Số điện thoại *</label>
+            <input
+              type="tel"
+              id="phone"
+              name="phone"
+              class="form-control"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label for="address" class="form-label">Địa chỉ</label>
+            <textarea
+              id="address"
+              name="address"
+              class="form-control"
+              rows="3"
+            ></textarea>
+          </div>
+          <div class="form-group">
+            <label for="password" class="form-label">Mật khẩu mặc định *</label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              class="form-control"
+              value="123456"
+              required
+            />
+            <small class="form-text text-muted"
+              >Mật khẩu mặc định: 123456 (khách hàng có thể đổi sau)</small
+            >
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              onclick="closeModal(document.getElementById('addUserModal'))"
+            >
+              Hủy
+            </button>
+            <button type="submit" class="btn btn-primary">
+              <i class="fas fa-save"></i>
+              Thêm khách hàng
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Edit User Modal -->
+    <div id="editUserModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 class="modal-title">Chỉnh sửa thông tin khách hàng</h3>
+          <button class="close">&times;</button>
+        </div>
+        <form id="editUserForm">
+          <input type="hidden" id="editUserId" name="userId" />
+          <div class="form-group">
+            <label for="editFullName" class="form-label">Họ và tên *</label>
+            <input
+              type="text"
+              id="editFullName"
+              name="fullName"
+              class="form-control"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label for="editEmail" class="form-label">Email *</label>
+            <input
+              type="email"
+              id="editEmail"
+              name="email"
+              class="form-control"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label for="editPhone" class="form-label">Số điện thoại *</label>
+            <input
+              type="tel"
+              id="editPhone"
+              name="phone"
+              class="form-control"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label for="editAddress" class="form-label">Địa chỉ</label>
+            <textarea
+              id="editAddress"
+              name="address"
+              class="form-control"
+              rows="3"
+            ></textarea>
+          </div>
+          <div class="form-group">
+            <label for="editStatus" class="form-label">Trạng thái</label>
+            <select id="editStatus" name="status" class="form-control">
+              <option value="active">Hoạt động</option>
+              <option value="inactive">Đã khóa</option>
+            </select>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              onclick="closeModal(document.getElementById('editUserModal'))"
+            >
+              Hủy
+            </button>
+            <button type="submit" class="btn btn-primary">
+              <i class="fas fa-save"></i>
+              Cập nhật
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script src="./assets/js/admin.js"></script>
+    <script>
+      // State
+      let customers = [];
+      let totalCustomers = 0;
+  // Cấu hình base API: nếu trang không chạy trên cổng 3000 (backend), dùng tuyệt đối tới localhost:3000
+  const API_ORIGIN = (window.location.port === '3000' ? '' : 'http://localhost:3000');
+  const apiBase = API_ORIGIN + '/api/customers';
+
+      function formatDateVN(d) {
+        if (!d) return '';
+        const date = new Date(d);
+        if (isNaN(date.getTime())) return '';
+        return date.toLocaleDateString('vi-VN');
+      }
+
+      async function fetchCustomers(page = 1) {
+        const token = localStorage.getItem('adminToken');
+        const searchInput = document.querySelector('.search-box input');
+        const searchTerm = searchInput ? searchInput.value.trim() : '';
+        const params = new URLSearchParams({ page, limit: itemsPerPage, search: searchTerm });
+        try {
+          if(!token){
+            showAlert('Bạn chưa đăng nhập', 'danger');
+            window.location.href = 'login.html';
+            return;
+          }
+          const res = await fetch(`${apiBase}?${params.toString()}`, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          if (res.status === 401) {
+            showAlert('Phiên đăng nhập hết hạn, vui lòng đăng nhập lại', 'danger');
+            localStorage.removeItem('adminToken');
+            setTimeout(()=> window.location.href = 'login.html', 1200);
+            return;
+          }
+          if (!res.ok) {
+            const errData = await res.json().catch(()=>({}));
+            showAlert(errData.message || 'Tải danh sách khách hàng thất bại', 'danger');
+            customers = [];
+            totalCustomers = 0;
+            return;
+          }
+          const data = await res.json();
+          customers = data.items || [];
+          totalCustomers = data.total || customers.length;
+        } catch (e) {
+          showAlert('Lỗi kết nối máy chủ', 'danger');
+          customers = [];
+          totalCustomers = 0;
+        }
+      }
+
+      function renderCustomerTable() {
+        const tbody = document.querySelector('.admin-table tbody');
+        if (!tbody) return;
+        if(!customers.length){
+          tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#666;padding:20px;">Không có khách hàng</td></tr>';
+          const totalSpan = document.querySelector('.card-header .text-muted');
+          if (totalSpan) totalSpan.textContent = 'Tổng: 0 khách hàng';
+          return;
+        }
+        tbody.innerHTML = customers.map(c => {
+          const isActive = (c.status || 'active') === 'active';
+          const rankBadge = (c.rank === 'vip')
+            ? '<span class="customer-rank rank-vip" title="VIP">⭐ VIP</span>'
+            : '<span class="customer-rank rank-normal" title="Thường">Thường</span>';
+          const statusBadge = isActive
+            ? '<span class="status-badge status-active">Hoạt động</span>'
+            : '<span class="status-badge status-inactive">Đã khóa</span>';
+          const toggleBtn = isActive
+          ? `<button class="btn btn-sm btn-danger" title="Khóa" onclick="toggleCustomerStatus(${c.id}, 'inactive')"><i class="fas fa-lock"></i></button>`
+          : `<button class="btn btn-sm btn-success" title="Kích hoạt" onclick="toggleCustomerStatus(${c.id}, 'active')"><i class="fas fa-unlock"></i></button>`;
+          return `<tr>
+            <td>${c.id}</td>
+            <td>${c.fullName}</td>
+            <td>${c.email}</td>
+            <td>${c.phone || ''}</td>
+            <td>${formatDateVN(c.registrationDate)}</td>
+            <td>${rankBadge}</td>
+            <td>${statusBadge}</td>
+            <td>
+              <button class=\"btn btn-sm btn-info\" title=\"Xem chi tiết\" onclick=\"viewCustomerDetails('${c.id}')\"><i class=\"fas fa-eye\"></i></button>
+              <button class=\"btn btn-sm btn-primary\" title=\"Xem lịch sử mua hàng\" onclick=\"viewOrderHistory(this)\" data-id=\"${c.id}\" data-name=\"${String(c.fullName || '').replace(/&/g,'&amp;').replace(/\"/g,'&quot;')}\"><i class=\"fas fa-history\"></i></button>
+              <button class="btn btn-sm btn-warning" title="Sửa" onclick="handleEdit('${c.id}', 'editUserForm', apiBase)"><i class="fas fa-edit"></i></button>
+              <button class="btn btn-sm btn-secondary" title="Reset mật khẩu" onclick="resetPassword('${c.id}', '${c.fullName}')"><i class="fas fa-key"></i></button>
+              ${toggleBtn}
+              <button class="btn btn-sm btn-danger" title="Xóa" onclick="handleDelete('${c.id}', 'khách hàng')"><i class="fas fa-trash"></i></button>
+            </td>
+          </tr>`;
+        }).join('');
+        const totalSpan = document.querySelector('.card-header .text-muted');
+        if (totalSpan) totalSpan.textContent = `Tổng: ${totalCustomers} khách hàng`;
+      }
+
+      // Override pagination loader
+      async function loadCurrentPageData() {
+        // Nếu đang mở bất kỳ modal nào (đặc biệt là form chỉnh sửa), không reload bảng để tránh gây đóng form do layout thay đổi
+        const anyModalOpen = !!document.querySelector('.modal.show');
+        if (anyModalOpen) return;
+        await fetchCustomers(currentPage);
+        renderCustomerTable();
+        setupPagination(totalCustomers, currentPage, itemsPerPage);
+        reapplyStatusFilter();
+      }
+
+      // Search live reload
+      document.addEventListener('DOMContentLoaded', () => {
+        const searchInput = document.querySelector('.search-box input');
+        if (searchInput) {
+          searchInput.addEventListener('input', debounce(() => {
+            currentPage = 1;
+            loadCurrentPageData();
+          }, 400));
+        }
+        // Submit thêm khách hàng mới
+        const addForm = document.getElementById('addUserForm');
+        if (addForm) {
+          // Không cho Enter submit ngoài ý muốn trên các input (trừ textarea)
+          addForm.addEventListener('keydown', (e) => {
+            const isEnter = (e.key === 'Enter' || e.keyCode === 13);
+            const isTextArea = e.target && e.target.tagName === 'TEXTAREA';
+            if (isEnter && !isTextArea) e.preventDefault();
+          });
+          addForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (typeof validateForm === 'function' && !validateForm(addForm)) return;
+            const payload = {
+              fullName: document.getElementById('fullName')?.value?.trim() || '',
+              email: document.getElementById('email')?.value?.trim() || '',
+              phone: document.getElementById('phone')?.value?.trim() || '',
+              address: document.getElementById('address')?.value?.trim() || '',
+              password: document.getElementById('password')?.value || '123456',
+              status: 'active'
+            };
+            const token = localStorage.getItem('adminToken');
+            if (!token) {
+              showAlert('Bạn chưa đăng nhập', 'danger');
+              window.location.href = 'login.html';
+              return;
+            }
+            const submitBtn = addForm.querySelector('button[type="submit"]');
+            const original = submitBtn ? submitBtn.innerHTML : '';
+            if (submitBtn) { submitBtn.innerHTML = '<span class="loading"></span> Đang thêm...'; submitBtn.disabled = true; }
+            try {
+              const res = await fetch(apiBase, {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  Authorization: `Bearer ${token}`
+                },
+                body: JSON.stringify(payload)
+              });
+              if (res.status === 401) {
+                showAlert('Phiên đăng nhập hết hạn, vui lòng đăng nhập lại', 'danger');
+                localStorage.removeItem('adminToken');
+                setTimeout(()=> window.location.href = 'login.html', 1200);
+                return;
+              }
+              let created;
+              if (res.ok) {
+                created = await res.json().catch(()=>null);
+              } else {
+                // Fallback client-side nếu API không có
+                const err = await res.json().catch(()=>({}));
+                const msg = err.message || 'Thêm khách hàng thất bại';
+                showAlert(msg, 'danger');
+                return;
+              }
+              // Cập nhật danh sách ngay
+              if (!Array.isArray(customers)) customers = [];
+              const newItem = created || {
+                id: Date.now(),
+                fullName: payload.fullName,
+                email: payload.email,
+                phone: payload.phone,
+                address: payload.address,
+                status: payload.status,
+                registrationDate: new Date().toISOString()
+              };
+              customers.unshift(newItem);
+              totalCustomers = (typeof totalCustomers === 'number' ? totalCustomers : customers.length) + (created ? 1 : 0);
+              // Về trang 1 để thấy item mới
+              currentPage = 1;
+              renderCustomerTable();
+              setupPagination(totalCustomers, currentPage, itemsPerPage);
+              reapplyStatusFilter();
+              showAlert('Thêm khách hàng thành công!', 'success');
+              closeModal(document.getElementById('addUserModal'));
+              addForm.reset();
+            } catch (err) {
+              showAlert('Lỗi kết nối máy chủ', 'danger');
+            } finally {
+              if (submitBtn) { submitBtn.innerHTML = original; submitBtn.disabled = false; }
+            }
+          });
+        }
+        // Submit cập nhật khách hàng
+        const editForm = document.getElementById('editUserForm');
+        if (editForm) {
+          // Ngăn Enter gửi form ngoài ý muốn khi đang nhập liệu
+          editForm.addEventListener('keydown', (e) => {
+            const isEnter = (e.key === 'Enter' || e.keyCode === 13);
+            const isTextArea = e.target && e.target.tagName === 'TEXTAREA';
+            if (isEnter && !isTextArea) {
+              e.preventDefault();
+            }
+          });
+
+          editForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (typeof validateForm === 'function' && !validateForm(editForm)) return;
+            const userId = document.getElementById('editUserId')?.value;
+            const payload = {
+              fullName: document.getElementById('editFullName')?.value?.trim() || '',
+              email: document.getElementById('editEmail')?.value?.trim() || '',
+              phone: document.getElementById('editPhone')?.value?.trim() || '',
+              address: document.getElementById('editAddress')?.value?.trim() || '',
+              status: document.getElementById('editStatus')?.value || 'active'
+            };
+
+            const token = localStorage.getItem('adminToken');
+            if (!token) {
+              showAlert('Bạn chưa đăng nhập', 'danger');
+              window.location.href = 'login.html';
+              return;
+            }
+
+            const submitBtn = editForm.querySelector('button[type="submit"]');
+            const original = submitBtn ? submitBtn.innerHTML : '';
+            if (submitBtn) { submitBtn.innerHTML = '<span class="loading"></span> Đang lưu...'; submitBtn.disabled = true; }
+
+            try {
+              const res = await fetch(`${apiBase}/${userId}`, {
+                method: 'PUT',
+                headers: {
+                  'Content-Type': 'application/json',
+                  Authorization: `Bearer ${token}`
+                },
+                body: JSON.stringify(payload)
+              });
+              if (res.status === 401) {
+                showAlert('Phiên đăng nhập hết hạn, vui lòng đăng nhập lại', 'danger');
+                localStorage.removeItem('adminToken');
+                setTimeout(()=> window.location.href = 'login.html', 1200);
+                return;
+              }
+              if (!res.ok) {
+                // Không đóng modal khi lỗi; hiển thị thông báo để người dùng sửa tiếp
+                const err = await res.json().catch(()=>({}));
+                showAlert(err.message || 'Cập nhật khách hàng thất bại', 'danger');
+                return;
+              }
+              const updated = await res.json().catch(()=>payload);
+              // Cập nhật state local
+              const idx = Array.isArray(customers) ? customers.findIndex(c => String(c.id) === String(userId)) : -1;
+              if (idx !== -1) {
+                customers[idx] = { ...customers[idx], ...payload, ...updated };
+              }
+              renderCustomerTable();
+              reapplyStatusFilter();
+              showAlert('Cập nhật thành công!', 'success');
+              closeModal(document.getElementById('editUserModal'));
+            } catch (err) {
+              // Không đóng modal nếu lỗi kết nối, chỉ báo lỗi để người dùng tiếp tục nhập
+              showAlert('Lỗi kết nối máy chủ', 'danger');
+            } finally {
+              if (submitBtn) { submitBtn.innerHTML = original; submitBtn.disabled = false; }
+            }
+          });
+        }
+        loadCurrentPageData();
+      });
+
+      // Điều hướng sang trang đơn hàng và tự động lọc theo khách hàng
+      function viewOrderHistory(el){
+        if (!el) return;
+        const id = el.getAttribute('data-id');
+        const name = el.getAttribute('data-name') || '';
+        const params = new URLSearchParams();
+        if (id) params.set('customerId', id);
+        if (name) params.set('customerName', name);
+        window.location.href = `order-management.html?${params.toString()}`;
+      }
+
+      // Dummy reset password using alert
+      function resetPassword(id, name) {
+        if (!confirm(`Reset mật khẩu cho khách hàng ${name}?`)) return;
+        showAlert('Reset mật khẩu thành công! Mật khẩu mới: 123456', 'success');
+      }
+
+      async function toggleCustomerStatus(id, targetStatus){
+        const token = localStorage.getItem('adminToken');
+        if(!token){
+          showAlert('Bạn chưa đăng nhập', 'danger');
+          return;
+        }
+        const actionText = targetStatus === 'inactive' ? 'khóa' : 'kích hoạt';
+        if(!confirm(`Bạn có chắc chắn muốn ${actionText} khách hàng #${id}?`)) return;
+        try {
+          const res = await fetch(`${apiBase}/${id}/status`, {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${token}`
+            },
+            body: JSON.stringify({ status: targetStatus })
+          });
+          if(!res.ok){
+            const errData = await res.json().catch(()=>({}));
+            showAlert(errData.message || 'Cập nhật trạng thái thất bại', 'danger');
+            return;
+          }
+          // Update local state
+          const idx = customers.findIndex(c => c.id == id);
+          if(idx !== -1){
+            customers[idx].status = targetStatus;
+          }
+          renderCustomerTable();
+          // Thông điệp theo yêu cầu: khóa -> "Khóa thành công!", mở khóa -> "Kích hoạt thành công!"
+          const msg = targetStatus === 'inactive' ? 'Khóa thành công!' : 'Kích hoạt thành công!';
+          showAlert(msg, 'success');
+          reapplyStatusFilter();
+        } catch(e){
+          showAlert('Lỗi kết nối máy chủ', 'danger');
+        }
+      }
+
+      // Reapply current status filter (active/inactive) after data reload or status change
+      function reapplyStatusFilter(){
+        const select = document.querySelector('.filter-select');
+        if(!select) return;
+        const value = select.value;
+        if(value === 'all') return; // no filtering needed
+        const rows = document.querySelectorAll('.admin-table tbody tr');
+        rows.forEach(row => {
+          const badge = row.querySelector('.status-badge');
+          if(!badge){
+            row.style.display = '';
+            return;
+          }
+          const isActive = badge.classList.contains('status-active');
+          const isInactive = badge.classList.contains('status-inactive');
+          const show = (value === 'active' && isActive) || (value === 'inactive' && isInactive);
+          row.style.display = show ? '' : 'none';
+        });
+      }
+
+      // Override delete to ensure it works even without backend/token
+      (function ensureClientSideDeleteWorks(){
+        const originalDelete = window.handleDelete; // from admin.js
+        window.handleDelete = async function(id, itemName){
+          try {
+            const token = localStorage.getItem('adminToken');
+            const hasApi = typeof apiBase !== 'undefined' && apiBase;
+            // If we have token and API base, delegate to original (server delete)
+            if (token && hasApi && typeof originalDelete === 'function') {
+              return originalDelete(id, itemName);
+            }
+
+            // Fallback: client-side delete (no server/no token)
+            if (!confirm(`Bạn có chắc chắn muốn xóa ${itemName} này?`)) return;
+
+            const before = Array.isArray(customers) ? customers.length : 0;
+            if (Array.isArray(customers)) {
+              customers = customers.filter(c => String(c.id) !== String(id));
+              totalCustomers = Math.max(0, (typeof totalCustomers === 'number' ? totalCustomers : before) - 1);
+            }
+
+            // Update UI
+            showAlert('Xóa thành công!', 'success');
+            renderCustomerTable();
+            const maxPage = Math.max(1, Math.ceil((totalCustomers || 0) / itemsPerPage));
+            if (currentPage > maxPage) currentPage = maxPage;
+            setupPagination(totalCustomers || 0, currentPage, itemsPerPage);
+            reapplyStatusFilter();
+          } catch(err){
+            console.error(err);
+            showAlert('Xóa khách hàng thất bại', 'danger');
+          }
+        };
+      })();
+      // Xem chi tiết khách hàng
+      async function viewCustomerDetails(id){
+        try {
+          const token = localStorage.getItem('adminToken');
+          if (!token) {
+            showAlert('Bạn chưa đăng nhập', 'danger');
+            window.location.href = 'login.html';
+            return;
+          }
+          // Chuẩn bị modal và trạng thái loading
+          ensureViewModalExists();
+          const fields = {
+            viewId: document.getElementById('viewUserId'),
+            viewFullName: document.getElementById('viewFullName'),
+            viewEmail: document.getElementById('viewEmail'),
+            viewPhone: document.getElementById('viewPhone'),
+            viewAddress: document.getElementById('viewAddress'),
+            viewStatus: document.getElementById('viewStatus'),
+            viewCreatedAt: document.getElementById('viewCreatedAt')
+          };
+          Object.values(fields).forEach(el => { if (el) el.textContent = 'Đang tải...'; });
+          openModal('viewUserModal');
+          const res = await fetch(`${apiBase}/${id}`, { headers: { Authorization: `Bearer ${token}` }});
+          if (res.status === 401) {
+            showAlert('Phiên đăng nhập hết hạn, vui lòng đăng nhập lại', 'danger');
+            localStorage.removeItem('adminToken');
+            setTimeout(()=> window.location.href = 'login.html', 1200);
+            return;
+          }
+            if (!res.ok) {
+            const err = await res.json().catch(()=>({}));
+            showAlert(err.message || 'Tải thông tin khách hàng thất bại', 'danger');
+            return;
+          }
+          const data = await res.json();
+          if (fields.viewId) fields.viewId.textContent = data.id ?? '';
+          if (fields.viewFullName) fields.viewFullName.textContent = data.fullName ?? '';
+          if (fields.viewEmail) fields.viewEmail.textContent = data.email ?? '';
+          if (fields.viewPhone) fields.viewPhone.textContent = data.phone ?? '';
+          if (fields.viewAddress) fields.viewAddress.textContent = data.address ?? '';
+          if (fields.viewStatus) fields.viewStatus.innerHTML = (data.status === 'inactive') ? '<span class="status-badge status-inactive">Đã khóa</span>' : '<span class="status-badge status-active">Hoạt động</span>';
+          if (fields.viewCreatedAt) fields.viewCreatedAt.textContent = formatDateVN(data.registrationDate || data.createdAt);
+        } catch(e){
+          showAlert('Lỗi kết nối máy chủ', 'danger');
+        }
+      }
+      // Đảm bảo modal view tồn tại (nếu chưa được khai báo tĩnh ở cuối file)
+      function ensureViewModalExists(){
+        if (document.getElementById('viewUserModal')) return;
+        const modalHtml = `\n<div id=\"viewUserModal\" class=\"modal\">\n  <div class=\"modal-content\">\n    <div class=\"modal-header\">\n      <h3 class=\"modal-title\">Thông tin chi tiết khách hàng</h3>\n      <button class=\"close\" onclick=\"closeModal(document.getElementById('viewUserModal'))\">&times;</button>\n    </div>\n    <div class=\"modal-body\">\n      <div class=\"form-group\">\n        <label class=\"form-label\">Mã khách hàng</label>\n        <div id=\"viewUserId\" class=\"form-control\" style=\"background:#f7f9fc;\">—</div>\n      </div>\n      <div class=\"form-group\">\n        <label class=\"form-label\">Họ và tên</label>\n        <div id=\"viewFullName\" class=\"form-control\" style=\"background:#f7f9fc;\">—</div>\n      </div>\n      <div class=\"form-group\">\n        <label class=\"form-label\">Email</label>\n        <div id=\"viewEmail\" class=\"form-control\" style=\"background:#f7f9fc;\">—</div>\n      </div>\n      <div class=\"form-group\">\n        <label class=\"form-label\">Số điện thoại</label>\n        <div id=\"viewPhone\" class=\"form-control\" style=\"background:#f7f9fc;\">—</div>\n      </div>\n      <div class=\"form-group\">\n        <label class=\"form-label\">Địa chỉ</label>\n        <div id=\"viewAddress\" class=\"form-control\" style=\"background:#f7f9fc; white-space:pre-wrap;\">—</div>\n      </div>\n      <div class=\"form-group\">\n        <label class=\"form-label\">Trạng thái</label>\n        <div id=\"viewStatus\">—</div>\n      </div>\n      <div class=\"form-group\">\n        <label class=\"form-label\">Ngày đăng ký</label>\n        <div id=\"viewCreatedAt\" class=\"form-control\" style=\"background:#f7f9fc;\">—</div>\n      </div>\n    </div>\n    <div class=\"modal-footer\">\n      <button type=\"button\" class=\"btn btn-secondary\" onclick=\"closeModal(document.getElementById('viewUserModal'))\">Đóng</button>\n    </div>\n  </div>\n</div>`;
+        document.body.insertAdjacentHTML('beforeend', modalHtml);
+      }
+    </script>
+
+    <style>
+      .text-muted {
+        color: #6c757d;
+        font-size: 14px;
+      }
+
+      .modal-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid #f1f3f4;
+      }
+
+      .form-text {
+        font-size: 12px;
+        color: #6c757d;
+        margin-top: 5px;
+      }
+
+      .checkbox-label {
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+        font-size: 14px;
+      }
+
+      .checkbox-label input[type="checkbox"] {
+        margin-right: 8px;
+      }
+
+      /* Khung viền cho form chỉnh sửa khách hàng */
+      /* Viền bao quanh toàn bộ nội dung modal chỉnh sửa để nổi bật */
+      #editUserModal .modal-content {
+        border: 2px solid #072E75; /* màu chủ đạo admin */
+        box-shadow: 0 10px 24px rgba(7, 46, 117, 0.15);
+      }
+
+      /* Viền riêng cho khu vực form bên trong */
+      #editUserForm {
+        border: 1px solid #dfe3eb;
+        border-radius: 10px;
+        padding: 16px;
+        background: #fafbff; /* nhẹ để phân tách với nền modal */
+      }
+
+      /* Khung viền cho bảng xem chi tiết khách hàng */
+      /* Viền bao quanh toàn bộ nội dung modal xem chi tiết */
+      #viewUserModal .modal-content {
+        border: 2px solid #072E75; /* màu chủ đạo admin */
+        box-shadow: 0 10px 24px rgba(7, 46, 117, 0.15);
+      }
+
+      /* Viền nhẹ cho phần nội dung bên trong để nổi bật dữ liệu */
+      #viewUserModal .modal-body {
+        border: 1px solid #dfe3eb;
+        border-radius: 10px;
+        padding: 16px;
+        background: #fafbff;
+      }
+
+      /* Điều chỉnh nhãn và ô hiển thị cho đẹp mắt */
+      #viewUserModal .form-group {
+        margin-bottom: 12px;
+      }
+      #viewUserModal .form-label {
+        font-weight: 600;
+        color: #072E75;
+        margin-bottom: 6px;
+        display: block;
+      }
+      #viewUserModal .form-control {
+        border: 1px solid #e6e9f0;
+        border-radius: 8px;
+        padding: 10px 12px;
+        color: #2a2f45;
+      }
+
+      /* Viền cho modal thêm khách hàng */
+      #addUserModal .modal-content {
+        border: 2px solid #072E75;
+        box-shadow: 0 10px 24px rgba(7, 46, 117, 0.15);
+      }
+      #addUserForm {
+        border: 1px solid #dfe3eb;
+        border-radius: 10px;
+        padding: 16px;
+        background: #fafbff;
+      }
+      /* Customer rank badges */
+      .customer-rank { display:inline-block; padding:4px 10px; border-radius:14px; font-size:12px; font-weight:600; line-height:1; }
+      .rank-vip { background:#fff7d6; color:#b8860b; border:1px solid #e5c04f; }
+      .rank-normal { background:#eceff3; color:#555; border:1px solid #d0d4db; }
+    </style>
+  </body>
+</html>

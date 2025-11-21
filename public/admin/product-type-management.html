@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quản lý loại sản phẩm - Admin Panel</title>
+    <link rel="stylesheet" href="./assets/css/admin-style.css" />
+    <link rel="stylesheet" href="../client/assets/css/font.css" />
+    <link rel="icon" type="image/png" href="../client/assets/images/Logo.png" />
+    <link rel="stylesheet" href="./assets/css/font.css" />
+  </head>
+  <body>
+    <!-- Admin Header -->
+    <header class="admin-header">
+      <div class="container">
+        <div class="admin-logo">
+          <img src="../client/assets/images/Logo.png" alt="Logo" />
+          <span>Admin Panel</span>
+        </div>
+        <div class="admin-user-info">
+          <div class="user-avatar">A</div>
+          <span>Admin User</span>
+          <button class="logout-btn" onclick="handleLogout()">
+            <i class="fas fa-sign-out-alt"></i>
+            Đăng xuất
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Admin Layout -->
+    <div class="admin-layout">
+      <!-- Sidebar -->
+      <nav class="admin-sidebar">
+        <!-- Logo -->
+        <div class="sidebar-logo">
+          <div class="logo-text">
+            <div class="logo-icon">
+              <i class="fas fa-chart-bar"></i>
+            </div>
+            <span>AdminPanel</span>
+          </div>
+        </div>
+
+        <!-- Menu -->
+        <ul class="sidebar-menu">
+          <div class="menu-section-title">Menu</div>
+          <li>
+            <a href="dashboard.html">
+              <i class="fas fa-tachometer-alt"></i>
+              Dashboard
+            </a>
+          </li>
+          <li>
+            <a href="user-management.html">
+              <i class="fas fa-users"></i>
+              Quản lý khách hàng
+            </a>
+          </li>
+          <li>
+            <a href="product-type-management.html" class="active">
+              <i class="fas fa-tags"></i>
+              Quản lý loại sản phẩm
+            </a>
+          </li>
+          <li>
+            <a href="product-management.html">
+              <i class="fas fa-box"></i>
+              Quản lý sản phẩm
+            </a>
+          </li>
+          <li>
+            <a href="import-management.html">
+              <i class="fas fa-warehouse"></i>
+              Quản lý nhập hàng
+            </a>
+          </li>
+          <li>
+            <a href="price-management.html">
+              <i class="fas fa-dollar-sign"></i>
+              Quản lý giá bán
+            </a>
+          </li>
+          <li>
+            <a href="order-management.html">
+              <i class="fas fa-shopping-cart"></i>
+              Quản lý đơn hàng
+            </a>
+          </li>
+          <li>
+            <a href="inventory-management.html">
+              <i class="fas fa-clipboard-list"></i>
+              Quản lý tồn kho
+            </a>
+          </li>
+          <li>
+            <a href="#" onclick="handleLogout(); return false;">
+              <i class="fas fa-sign-out-alt"></i>
+              Đăng xuất
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- Mobile Menu Toggle -->
+      <button class="mobile-menu-toggle" onclick="toggleMobileMenu()">
+        <i class="fas fa-bars"></i>
+      </button>
+
+      <!-- Main Content -->
+      <main class="admin-main">
+        <div class="admin-content">
+          <!-- Page Header -->
+          <div class="page-header">
+            <h1 class="page-title">Quản lý loại sản phẩm</h1>
+            <p class="page-subtitle">
+              Thêm, sửa, xóa và ẩn/hiện các loại sản phẩm
+            </p>
+          </div>
+
+          <!-- Search and Filter Bar -->
+          <div class="search-filter-bar">
+            <div class="search-box">
+              <i class="fas fa-search"></i>
+              <input type="text" placeholder="Tìm kiếm loại sản phẩm..." />
+            </div>
+            <button class="btn btn-primary" data-modal="addProductTypeModal">
+              <i class="fas fa-plus"></i>
+              Thêm loại sản phẩm
+            </button>
+          </div>
+
+          <!-- Product Types Table -->
+          <div class="admin-card">
+            <div class="card-header">
+              <h3 class="card-title">Danh sách loại sản phẩm</h3>
+              <span class="text-muted">Tổng: 0 loại sản phẩm</span>
+            </div>
+            <div class="table-container">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th data-sort="0">ID</th>
+                    <th data-sort="1">Tên loại sản phẩm</th>
+                    <th data-sort="2">Mô tả</th>
+                    <th data-sort="3">Số sản phẩm</th>
+                    <th data-sort="4">Ngày tạo</th>
+                    <th data-sort="5">Trạng thái</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Add Product Type Modal -->
+    <div id="addProductTypeModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 class="modal-title">Thêm loại sản phẩm mới</h3>
+          <button class="close">&times;</button>
+        </div>
+        <form id="addProductTypeForm">
+          <div class="form-group">
+            <label for="typeName" class="form-label">Tên loại sản phẩm *</label>
+            <input
+              type="text"
+              id="typeName"
+              name="typeName"
+              class="form-control"
+              placeholder="Nhập tên loại sản phẩm"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label for="typeDescription" class="form-label">Mô tả</label>
+            <textarea
+              id="typeDescription"
+              name="typeDescription"
+              class="form-control"
+              rows="4"
+              placeholder="Nhập mô tả cho loại sản phẩm"
+            ></textarea>
+          </div>
+          <div class="form-group">
+            <label class="checkbox-label">
+              <input
+                type="checkbox"
+                id="typeStatus"
+                name="typeStatus"
+                checked
+              />
+              <span class="checkmark"></span>
+              Hiển thị loại sản phẩm này
+            </label>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              onclick="closeModal(document.getElementById('addProductTypeModal'))"
+            >
+              Hủy
+            </button>
+            <button type="submit" class="btn btn-primary">
+              <i class="fas fa-save"></i>
+              Thêm loại sản phẩm
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Edit Product Type Modal -->
+    <div id="editProductTypeModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 class="modal-title">Chỉnh sửa loại sản phẩm</h3>
+          <button class="close">&times;</button>
+        </div>
+        <form id="editProductTypeForm">
+          <input type="hidden" id="editTypeId" name="typeId" />
+          <div class="form-group">
+            <label for="editTypeName" class="form-label"
+              >Tên loại sản phẩm *</label
+            >
+            <input
+              type="text"
+              id="editTypeName"
+              name="typeName"
+              class="form-control"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label for="editTypeDescription" class="form-label">Mô tả</label>
+            <textarea
+              id="editTypeDescription"
+              name="typeDescription"
+              class="form-control"
+              rows="4"
+            ></textarea>
+          </div>
+          <div class="form-group">
+            <label for="editTypeStatus" class="form-label">Trạng thái</label>
+            <select id="editTypeStatus" name="typeStatus" class="form-control">
+              <option value="active">Hiển thị</option>
+              <option value="inactive">Ẩn</option>
+            </select>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              onclick="closeModal(document.getElementById('editProductTypeModal'))"
+            >
+              Hủy
+            </button>
+            <button type="submit" class="btn btn-primary">
+              <i class="fas fa-save"></i>
+              Cập nhật
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script src="./assets/js/admin.js"></script>
+    <script>
+      // State
+      let productTypes = [];
+
+      function formatDateVN(d) {
+        if (!d) return '';
+        const date = new Date(d);
+        if (isNaN(date.getTime())) return '';
+        return date.toLocaleDateString('vi-VN');
+      }
+
+      async function fetchCategories() {
+        const token = localStorage.getItem('adminToken');
+        if (!token) {
+          showAlert('Bạn chưa đăng nhập', 'danger');
+          window.location.href = 'login.html';
+          return;
+        }
+        try {
+          const res = await fetch('/api/categories', {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          if (res.status === 401) {
+            showAlert('Phiên đăng nhập hết hạn, vui lòng đăng nhập lại', 'danger');
+            localStorage.removeItem('adminToken');
+            setTimeout(()=> window.location.href='login.html', 1200);
+            return;
+          }
+          if (!res.ok) {
+            const err = await res.json().catch(()=>({}));
+            showAlert(err.message || 'Tải loại sản phẩm thất bại', 'danger');
+            productTypes = [];
+            return;
+          }
+          const data = await res.json();
+          productTypes = Array.isArray(data.items) ? data.items : [];
+        } catch(e) {
+          showAlert('Lỗi kết nối máy chủ', 'danger');
+          productTypes = [];
+        }
+      }
+
+      function renderProductTypeTable() {
+        const tbody = document.querySelector('.admin-table tbody');
+        if (!tbody) return;
+        if (!Array.isArray(productTypes) || !productTypes.length) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#666;padding:20px;">Không có loại sản phẩm</td></tr>';
+          const totalSpan = document.querySelector('.card-header .text-muted');
+          if (totalSpan) totalSpan.textContent = 'Tổng: 0 loại sản phẩm';
+          return;
+        }
+        const start = (currentPage - 1) * itemsPerPage;
+        const end = start + itemsPerPage;
+        const pageItems = productTypes.slice(start, end);
+        tbody.innerHTML = pageItems.map(pt => {
+          const isActive = (pt.status || 'active') === 'active';
+          const statusBadge = isActive
+            ? '<span class="status-badge status-active">Hiển thị</span>'
+            : '<span class="status-badge status-inactive">Đã ẩn</span>';
+          const toggleBtn = isActive
+            ? `<button class="btn btn-sm btn-danger" onclick="handleStatusChange('${pt.id}', 'active', 'loại sản phẩm')"><i class="fas fa-eye-slash"></i></button>`
+            : `<button class="btn btn-sm btn-success" onclick="handleStatusChange('${pt.id}', 'inactive', 'loại sản phẩm')"><i class="fas fa-eye"></i></button>`;
+          return `
+            <tr>
+              <td>${pt.id}</td>
+              <td>${pt.name || pt.CategoryName || ''}</td>
+              <td>${pt.description || ''}</td>
+              <td>${pt.productCount ?? 0}</td>
+              <td>${formatDateVN(pt.createdAt)}</td>
+              <td>${statusBadge}</td>
+              <td>
+                <button class="btn btn-sm btn-warning" onclick="handleEdit('${pt.id}', 'editProductTypeForm', '/api/categories')"><i class="fas fa-edit"></i></button>
+                ${toggleBtn}
+                <button class="btn btn-sm btn-danger" onclick="handleDelete('${pt.id}', 'loại sản phẩm')"><i class="fas fa-trash"></i></button>
+              </td>
+            </tr>`;
+        }).join('');
+        const totalSpan = document.querySelector('.card-header .text-muted');
+        if (totalSpan) totalSpan.textContent = `Tổng: ${productTypes.length} loại sản phẩm`;
+      }
+
+      // Override page loader
+      async function loadCurrentPageData() {
+        await fetchCategories();
+        renderProductTypeTable();
+        setupPagination(productTypes.length, currentPage, itemsPerPage);
+      }
+
+      // Override handlers for this page
+      window.handleEdit = function(id, formId) {
+        const modal = document.getElementById('editProductTypeModal');
+        if (!modal) return;
+        const data = Array.isArray(productTypes) ? productTypes.find(pt => String(pt.id) === String(id)) : null;
+        if (!data) return;
+        document.getElementById('editTypeId').value = data.id;
+        document.getElementById('editTypeName').value = data.name || '';
+        document.getElementById('editTypeDescription').value = data.description || '';
+        document.getElementById('editTypeStatus').value = (data.status || 'active');
+        openModal('editProductTypeModal');
+      }
+
+      // For now, keep delete/status change as client-side only (no backend fields)
+      window.handleDelete = function(id, itemName){
+        if (!confirm('Bạn có chắc chắn muốn xóa ' + itemName + ' này?')) return;
+        if (Array.isArray(productTypes)) {
+          productTypes = productTypes.filter(pt => String(pt.id) !== String(id));
+          showAlert('Xóa thành công!', 'success');
+          const maxPage = Math.max(1, Math.ceil(productTypes.length / itemsPerPage));
+          if (currentPage > maxPage) currentPage = maxPage;
+          loadCurrentPageData();
+        }
+      }
+
+      window.handleStatusChange = function(id, currentStatus){
+        const idx = Array.isArray(productTypes) ? productTypes.findIndex(pt => String(pt.id) === String(id)) : -1;
+        if (idx === -1) return;
+        const newStatus = currentStatus === 'active' ? 'inactive' : 'active';
+        const action = newStatus === 'active' ? 'kích hoạt' : 'vô hiệu hóa';
+        if (!confirm(`Bạn có chắc chắn muốn ${action} loại sản phẩm này?`)) return;
+        productTypes[idx].status = newStatus;
+        showAlert(`${action.charAt(0).toUpperCase() + action.slice(1)} thành công!`, 'success');
+        loadCurrentPageData();
+      }
+
+      // Add form: still local since backend schema lacks fields
+      document.getElementById('addProductTypeForm').addEventListener('submit', function(e){
+        e.preventDefault();
+        const form = e.currentTarget;
+        if (!validateForm(form)) return;
+        const name = document.getElementById('typeName').value.trim();
+        const description = document.getElementById('typeDescription').value.trim();
+        const status = document.getElementById('typeStatus').checked ? 'active' : 'inactive';
+        const newId = Date.now();
+        const newItem = { id: newId, name, description, productCount: 0, createdAt: new Date().toISOString(), status };
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<span class="loading"></span> Đang xử lý...';
+        submitBtn.disabled = true;
+        setTimeout(()=>{
+          productTypes.unshift(newItem);
+          showAlert('Thêm thành công!', 'success');
+          closeModal(document.getElementById('addProductTypeModal'));
+          form.reset();
+          submitBtn.innerHTML = originalText;
+          submitBtn.disabled = false;
+          currentPage = 1;
+          loadCurrentPageData();
+        }, 500);
+      });
+
+      // Edit form: local update only
+      document.getElementById('editProductTypeForm').addEventListener('submit', function(e){
+        e.preventDefault();
+        const form = e.currentTarget;
+        if (!validateForm(form)) return;
+        const id = document.getElementById('editTypeId').value;
+        const name = document.getElementById('editTypeName').value.trim();
+        const description = document.getElementById('editTypeDescription').value.trim();
+        const status = document.getElementById('editTypeStatus').value;
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<span class="loading"></span> Đang xử lý...';
+        submitBtn.disabled = true;
+        setTimeout(()=>{
+          const idx = Array.isArray(productTypes) ? productTypes.findIndex(pt => String(pt.id) === String(id)) : -1;
+          if (idx !== -1) {
+            productTypes[idx] = { ...productTypes[idx], name, description, status };
+          }
+          showAlert('Cập nhật thành công!', 'success');
+          closeModal(document.getElementById('editProductTypeModal'));
+          submitBtn.innerHTML = originalText;
+          submitBtn.disabled = false;
+          loadCurrentPageData();
+        }, 500);
+      });
+
+      document.addEventListener('DOMContentLoaded', () => {
+        loadCurrentPageData();
+      });
+    </script>
+
+    <style>
+      .text-muted {
+        color: #6c757d;
+        font-size: 14px;
+      }
+
+      .modal-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid #f1f3f4;
+      }
+
+      .form-text {
+        font-size: 12px;
+        color: #6c757d;
+        margin-top: 5px;
+      }
+
+      .checkbox-label {
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+        font-size: 14px;
+      }
+
+      .checkbox-label input[type="checkbox"] {
+        margin-right: 8px;
+      }
+    </style>
+  </body>
+</html>

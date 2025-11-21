@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đăng nhập Admin - Productstore</title>
+  <link rel="stylesheet" href="./assets/css/admin-style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="../client/assets/css/font.css" />
+</head>
+<body>
+  <div class="login-container">
+    <div class="login-card">
+      <div class="login-header">
+        <div class="login-logo">BS</div>
+        <h1 class="login-title">Productstore Admin</h1>
+        <p class="login-subtitle">Đăng nhập để quản trị hệ thống</p>
+      </div>
+
+  <form id="adminLoginForm">
+        <div class="form-group">
+          <label class="form-label" for="username">Tài khoản</label>
+          <input id="username" class="form-control" type="text" placeholder="admin" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="password">Mật khẩu</label>
+          <input id="password" class="form-control" type="password" placeholder="••••••" required />
+        </div>
+        <div class="form-group" style="display: flex; justify-content: space-between; align-items: center;">
+          <label class="checkbox-label">
+            <input type="checkbox" id="rememberMe" />
+            <span class="checkmark"></span>
+            Ghi nhớ đăng nhập
+          </label>
+          <a href="#" style="font-size: 14px; color: #072E75; text-decoration: none;">Quên mật khẩu?</a>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">
+          <i class="fa-solid fa-right-to-bracket"></i> Đăng nhập
+        </button>
+        <div id="loginError" style="display:none;margin-top:12px;color:#dc3545;font-size:14px;"></div>
+      </form>
+
+      <div style="margin-top: 16px; font-size: 12px; color: #6c757d;">
+        Sử dụng tài khoản: <strong>admin</strong> / <strong>admin123</strong>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function login(username, password) {
+      try {
+        const res = await fetch('/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.message || 'Đăng nhập thất bại');
+        }
+        return res.json();
+      } catch (e) {
+        throw e;
+      }
+    }
+
+    const form = document.getElementById('adminLoginForm');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      const btn = form.querySelector('button[type="submit"]');
+      const original = btn.innerHTML;
+      btn.innerHTML = '<span class="loading"></span> Đang đăng nhập...';
+      btn.disabled = true;
+      const errorBox = document.getElementById('loginError');
+      errorBox.style.display = 'none';
+      errorBox.textContent = '';
+      try {
+        const data = await login(username, password);
+        localStorage.setItem('adminToken', data.token);
+        localStorage.setItem('adminUser', JSON.stringify(data.user));
+        window.location.href = 'dashboard.html';
+      } catch (err) {
+        errorBox.textContent = err.message;
+        errorBox.style.display = 'block';
+      } finally {
+        btn.innerHTML = original;
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
